@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>IESTER - Service UE Universitaires</title>
+</head>
+
+<body>
+
+<h1>IESTER - Service UE Universitaires</h1>
+
+<!-- ================= AUTHENTIFICATION ================= -->
+
+<h2>Authentification</h2>
+
+<label>Username :</label>
+<input type="text" id="username" value="admin">
+
+<label>Password :</label>
+<input type="password" id="password" value="1234">
+
+<button onclick="login()">Se connecter</button>
+
+<p><strong>Token :</strong></p>
+<textarea id="token" rows="2" cols="80" readonly></textarea>
+
+<hr>
+
+<!-- ================= RECHERCHE UE ================= -->
+
+<table>
+    <tr>
+        <td colspan="2"><strong>Saisir Code UE :</strong></td>
+    </tr>
+    <tr>
+        <td width="30%">
+            <label>Code :</label>
+        </td>
+        <td>
+            <input type="text" id="code">
+            <button onclick="getUEDetails()">Rechercher</button>
+        </td>
+    </tr>
+</table>
+
+<br>
+
+<table border="1">
+    <tr>
+        <th colspan="2">Détails d'Unité d'enseignement</th>
+    </tr>
+    <tr>
+        <td>Domaine :</td>
+        <td><input type="text" id="domaine" readonly></td>
+    </tr>
+    <tr>
+        <td>Responsable :</td>
+        <td><input type="text" id="responsable" readonly></td>
+    </tr>
+    <tr>
+        <td>Crédits :</td>
+        <td><input type="text" id="credits" readonly></td>
+    </tr>
+    <tr>
+        <td>Semestre :</td>
+        <td><input type="text" id="semestre" readonly></td>
+    </tr>
+</table>
+
+<script>
+
+var BASE = "http://localhost:8081/Gestion_UE_VF_war_exploded/rest";
+var token = "";
+var xmlhttp = new XMLHttpRequest();
+
+/* ================= LOGIN ================= */
+
+function login() {
+
+    var username = document.getElementById("username").value;
+    var password = document.getElementById("password").value;
+
+    xmlhttp.open("POST", BASE + "/authentification", true);
+    xmlhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+
+    xmlhttp.onreadystatechange = function() {
+
+        if (xmlhttp.readyState == 4) {
+
+            if (xmlhttp.status == 200) {
+
+                token = xmlhttp.responseText;
+                document.getElementById("token").value = token;
+                alert("Login réussi");
+
+            } else {
+
+                alert("Erreur login : " + xmlhttp.status);
+            }
+        }
+    };
+
+    xmlhttp.send("username=" + username + "&password=" + password);
+}
+
+
+/* ================= GET UE DETAILS ================= */
+
+function getUEDetails() {
+
+    if (token == "") {
+        alert("Veuillez vous connecter d'abord !");
+        return;
+    }
+
+    var code = document.getElementById("code").value;
+    var url = BASE + "/UE/" + code;
+
+    xmlhttp.open("GET", url, true);
+    xmlhttp.setRequestHeader("Authorization", "Bearer " + token);
+
+    xmlhttp.onreadystatechange = function() {
+
+        if (xmlhttp.readyState == 4) {
+
+            if (xmlhttp.status == 200) {
+
+                var uniteEns = JSON.parse(xmlhttp.responseText);
+
+                document.getElementById("domaine").value = uniteEns.domaine || "";
+                document.getElementById("responsable").value = uniteEns.responsable || "";
+                document.getElementById("credits").value = uniteEns.credits || "";
+                document.getElementById("semestre").value = uniteEns.semestre || "";
+
+            } else {
+
+                alert("Erreur : " + xmlhttp.status);
+
+                document.getElementById("domaine").value = "";
+                document.getElementById("responsable").value = "";
+                document.getElementById("credits").value = "";
+                document.getElementById("semestre").value = "";
+            }
+        }
+    };
+
+    xmlhttp.send(null);
+}
+
+</script>
+
+</body>
+</html>
